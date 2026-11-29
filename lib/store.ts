@@ -1,0 +1,138 @@
+/**
+ * App state, saved on the phone with AsyncStorage. A tiny external store so
+ * every screen reads the same data and re-renders when it changes.
+ */
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSyncExternalStore } from 'react';
+
+import { getProgram } from '@/data/programs';
+
+export interface TestResult {
+  date: string;
+  pushups?: number;
+  situps?: number;
+  pullups?: number;
+  runSecs?: number;
+}
+
+export interface State {
+  loaded: boolean;
+  programId: string | null;
+  mealPlanId: string;
+  /** sessionId → when it was finished and how long it took */
+  done: Record<string, { at: string; secs: number }>;
+  weights: { date: string; kg: number }[];
+  tests: TestResult[];
+}
+
+const KEY = '@9tofit/state/v1';
+
+const initial: State = {
+  loaded: false,
+  programId: null,
+  mealPlanId: 'bulk-budget',
+  done: {},
+  weights: [],
+  tests: [],
+};
+
+let state: State = initial;
+const listeners = new Set<() => void>();
+
+function emit() {
+  listeners.forEach((l) => l());
+}
+
+function persist() {
+  const { loaded: _loaded, ...rest } = state;
+  AsyncStorage.setItem(KEY, JSON.stringify(rest)).catch(() => {});
+}
+
+export function setState(update: Partial<State> | ((s: State) => Partial<State>)) {
+  const patch = typeof update === 'function' ? update(state) : update;
+  state = { ...state, ...patch };
+  emit();
+  persist();
+}
+
+export async function loadState() {
+  try {
+    const raw = await AsyncStorage.getItem(KEY);
+    const saved = raw ? (JSON.parse(raw) as Partial<State>) : {};
+    state = { ...initial, ...saved, loaded: true };
+  } catch {
+    state = { ...initial, loaded: true };
+  }
+  emit();
+}
+
+export function useStore<T>(select: (s: State) => T): T {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => select(state),
+  );
+}
+
+export const getState = () => state;
+
+// ── Actions ──
+
+export function startProgram(programId: string) {
+  setState({ programId });
+}
+
+export function markDone(sessionId: string, secs: number) {
+  setState((s) => ({ done: { ...s.done, [sessionId]: { at: new Date().toISOString(), secs } } }));
+}
+
+export function logWeight(kg: number) {
+  const date = todayKey();
+  setState((s) => ({ weights: [...s.weights.filter((w) => w.date !== date), { date, kg }].sort((a, b) => a.date.localeCompare(b.date)) }));
+}
+
+export function logTest(result: Omit<TestResult, 'date'>) {
+  setState((s) => ({ tests: [...s.tests, { date: todayKey(), ...result }] }));
+}
+
+export function resetProgress(programId: string) {
+  setState((s) => ({
+    done: Object.fromEntries(Object.entries(s.done).filter(([id]) => !id.startsWith(programId + ':'))),
+  }));
+}
+
+// ── Derived ──
+
+export function todayKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** The first session in program order that has not been done yet. */
+export function nextSession(programId: string, done: State['done']): { week: number; day: number } | null {
+  const p = getProgram(programId);
+  for (let w = 1; w <= p.weeks; w++) {
+    for (let d = 0; d < p.days.length; d++) {
+      if (!done[`${programId}:w${w}d${d}`]) return { week: w, day: d };
+    }
+  }
+  return null;
+}
+
+export function doneCount(programId: string, done: State['done']) {
+  return Object.keys(done).filter((id) => id.startsWith(programId + ':')).length;
+}
+
+/** Consecutive days (ending today or yesterday) with at least one finished session. */
+export function streak(done: State['done'], now = new Date()) {
+  const days = new Set(Object.values(done).map((d) => todayKey(new Date(d.at))));
+  const cursor = new Date(now);
+  if (!days.has(todayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+  let n = 0;
+  while (days.has(todayKey(cursor))) {
+    n++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return n;
+}
