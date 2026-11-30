@@ -5,12 +5,14 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Body, Button, Card, Eyebrow, H2, Pill } from '@/components/ui';
-import { C, F, R } from '@/constants/theme';
+import { C, F, R, themed } from '@/constants/theme';
 import { buildSession, getProgram, pstStandards } from '@/data/programs';
 import { clock } from '@/lib/format';
 import { nextSession, resetProgress, startProgram, useStore } from '@/lib/store';
+import { useTheme } from '@/lib/theme';
 
 export default function ProgramDetail() {
+  useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const p = getProgram(id);
   const active = useStore((s) => s.programId);
@@ -142,11 +144,11 @@ function Row({ label, a, b, head }: { label: string; a: string | number; b: stri
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   topbar: { paddingHorizontal: 14, paddingVertical: 6 },
   page: { padding: 20, paddingTop: 4, gap: 14, paddingBottom: 48 },
   title: { color: C.text, fontSize: 36, fontWeight: F.heavy, letterSpacing: -1 },
-  warning: { flexDirection: 'row', gap: 10, backgroundColor: 'rgba(245,181,61,0.08)', borderColor: 'rgba(245,181,61,0.3)', borderWidth: 1, borderRadius: R.md, padding: 14 },
+  warning: { flexDirection: 'row', gap: 10, backgroundColor: C.warnSurface, borderColor: C.warnLine, borderWidth: 1, borderRadius: R.md, padding: 14 },
   warningText: { color: C.text, fontSize: 13, lineHeight: 19, flex: 1 },
   table: { marginTop: 12 },
   tr: { flexDirection: 'row', paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: C.line },
@@ -160,4 +162,4 @@ const st = StyleSheet.create({
   dayTitle: { color: C.text, fontSize: 15, fontWeight: F.semi },
   dayFocus: { color: C.muted, fontSize: 12, marginTop: 2 },
   reset: { color: C.danger, textAlign: 'center', marginTop: 12, fontWeight: F.semi },
-});
+}));

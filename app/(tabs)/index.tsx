@@ -4,22 +4,25 @@ import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Body, Button, Card, Eyebrow, H2, Pill, Stat } from '@/components/ui';
-import { C, F, R } from '@/constants/theme';
+import { C, F, R, themed } from '@/constants/theme';
 import { getExercise } from '@/data/exercises';
 import { dayTotals, getFood, getMealPlan } from '@/data/meals';
 import { buildSession, getProgram, programs, totalSessions } from '@/data/programs';
 import { greeting, itemLabel } from '@/lib/format';
 import { doneCount, nextSession, streak, useStore } from '@/lib/store';
+import { useTheme } from '@/lib/theme';
 
 function dayOfYear(d = new Date()) {
   return Math.floor((d.getTime() - new Date(d.getFullYear(), 0, 0).getTime()) / 86_400_000);
 }
 
 export default function Today() {
+  useTheme();
   const programId = useStore((s) => s.programId);
   const done = useStore((s) => s.done);
   const mealPlanId = useStore((s) => s.mealPlanId);
   const weights = useStore((s) => s.weights);
+  const name = useStore((s) => s.name);
 
   const streakDays = streak(done);
   const plan = getMealPlan(mealPlanId);
@@ -32,14 +35,19 @@ export default function Today() {
       <ScrollView contentContainerStyle={st.page}>
         <View style={st.header}>
           <View>
-            <Text style={st.hello}>{greeting()}, champ</Text>
+            <Text style={st.hello}>{greeting()}, {name.split(' ')[0] || 'champ'}</Text>
             <Text style={st.brand}>
               9to<Text style={{ color: C.green }}>fit</Text>
             </Text>
           </View>
-          <View style={st.streak}>
-            <Ionicons name="flame" size={16} color={streakDays ? C.warn : C.faint} />
-            <Text style={[st.streakText, { color: streakDays ? C.text : C.faint }]}>{streakDays}</Text>
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+            <View style={st.streak}>
+              <Ionicons name="flame" size={16} color={streakDays ? C.warn : C.faint} />
+              <Text style={[st.streakText, { color: streakDays ? C.text : C.faint }]}>{streakDays}</Text>
+            </View>
+            <Pressable onPress={() => router.push('/settings')} hitSlop={8} style={st.gear} accessibilityLabel="Settings">
+              <Ionicons name="settings-outline" size={20} color={C.text} />
+            </Pressable>
           </View>
         </View>
 
@@ -107,7 +115,7 @@ function NextUp({ programId }: { programId: string }) {
 
   const session = buildSession(programId, next.week, next.day);
   return (
-    <Card tone={army ? 'army' : 'green'} style={army && { backgroundColor: '#17170F' }}>
+    <Card tone={army ? 'army' : 'green'} style={army && { backgroundColor: C.armySurface }}>
       <View style={st.rowBetween}>
         <Eyebrow color={accent}>{p.name}</Eyebrow>
         <Pill label={`WEEK ${next.week} · DAY ${next.day + 1}`} color={accent} />
@@ -170,12 +178,13 @@ function PickProgram() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   page: { padding: 20, gap: 16, paddingBottom: 40 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
   hello: { color: C.muted, fontSize: 14 },
   brand: { color: C.text, fontSize: 34, fontWeight: F.heavy, letterSpacing: -1.2 },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.surface, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: C.line },
+  gear: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
   streakText: { fontWeight: F.bold, fontSize: 15 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sessionTitle: { color: C.text, fontSize: 28, fontWeight: F.heavy, letterSpacing: -0.6, marginTop: 10 },
@@ -193,4 +202,4 @@ const st = StyleSheet.create({
   pick: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.surface2, borderRadius: R.md, padding: 14 },
   pickName: { color: C.text, fontSize: 16, fontWeight: F.bold },
   pickMeta: { color: C.muted, fontSize: 12, marginTop: 2 },
-});
+}));

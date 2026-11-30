@@ -5,11 +5,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Body, Button, Card, Chip, Eyebrow } from '@/components/ui';
-import { C, F, R } from '@/constants/theme';
+import { C, F, R, themed } from '@/constants/theme';
 import { dayTotals, getFood, getMealPlan, totals } from '@/data/meals';
 import { setState, useStore } from '@/lib/store';
+import { useTheme } from '@/lib/theme';
 
 export default function MealPlanDetail() {
+  useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const plan = getMealPlan(id);
   const current = useStore((s) => s.mealPlanId);
@@ -90,7 +92,7 @@ export default function MealPlanDetail() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   page: { padding: 20, paddingTop: 4, gap: 14, paddingBottom: 48 },
   title: { color: C.text, fontSize: 34, fontWeight: F.heavy, letterSpacing: -1 },
   rotate: { color: C.faint, fontSize: 12 },
@@ -101,4 +103,4 @@ const st = StyleSheet.create({
   foodName: { color: C.text, fontSize: 15, fontWeight: F.semi },
   cost: { color: C.muted, fontSize: 13, fontWeight: F.bold },
   disclaimer: { color: C.faint, fontSize: 12, lineHeight: 17, marginTop: 8 },
-});
+}));

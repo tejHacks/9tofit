@@ -3,7 +3,7 @@ import * as Haptics from 'expo-haptics';
 import type { ComponentProps, ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { C, F, R } from '@/constants/theme';
+import { C, F, R, themed } from '@/constants/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -12,7 +12,7 @@ export function Screen({ children, style }: { children: ReactNode; style?: Style
 }
 
 export function Card({ children, style, tone }: { children: ReactNode; style?: StyleProp<ViewStyle>; tone?: 'army' | 'green' }) {
-  const border = tone === 'army' ? 'rgba(183,163,106,0.35)' : tone === 'green' ? 'rgba(29,185,84,0.35)' : C.line;
+  const border = tone === 'army' ? C.armyLine : tone === 'green' ? C.greenLine : C.line;
   return <View style={[s.card, { borderColor: border }, style]}>{children}</View>;
 }
 
@@ -101,7 +101,7 @@ export function Pill({ label, color = C.muted }: { label: string; color?: string
   );
 }
 
-export const s = StyleSheet.create({
+export const s = themed(() => ({
   card: { backgroundColor: C.surface, borderRadius: R.lg, borderWidth: 1, padding: 18 },
   eyebrow: { fontSize: 11, fontWeight: F.bold, letterSpacing: 2, textTransform: 'uppercase' },
   h1: { color: C.text, fontSize: 32, fontWeight: F.heavy, letterSpacing: -0.8 },
@@ -115,4 +115,4 @@ export const s = StyleSheet.create({
   statLabel: { color: C.muted, fontSize: 12, marginTop: 2 },
   pill: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' },
   pillText: { fontSize: 11, fontWeight: F.bold, letterSpacing: 0.5 },
-});
+}));

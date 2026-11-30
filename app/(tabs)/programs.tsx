@@ -4,11 +4,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Body, Eyebrow, H1, Pill } from '@/components/ui';
-import { C, F, R } from '@/constants/theme';
+import { C, F, R, themed } from '@/constants/theme';
 import { programs, totalSessions } from '@/data/programs';
 import { doneCount, useStore } from '@/lib/store';
+import { useTheme } from '@/lib/theme';
 
 export default function Programs() {
+  useTheme();
   const active = useStore((s) => s.programId);
   const done = useStore((s) => s.done);
 
@@ -58,12 +60,12 @@ function Meta({ icon, text }: { icon: 'calendar-outline' | 'repeat' | 'flag-outl
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   page: { padding: 20, gap: 14, paddingBottom: 40 },
   card: { backgroundColor: C.surface, borderRadius: R.xl, padding: 22, borderWidth: 1, borderColor: C.line, overflow: 'hidden' },
-  armyCard: { backgroundColor: '#17170F', borderColor: 'rgba(183,163,106,0.4)' },
-  stencil: { position: 'absolute', right: -6, bottom: -18, fontSize: 92, fontWeight: F.heavy, color: 'rgba(183,163,106,0.08)', letterSpacing: -2 },
+  armyCard: { backgroundColor: C.armySurface, borderColor: C.armyLine },
+  stencil: { position: 'absolute', right: -6, bottom: -18, fontSize: 92, fontWeight: F.heavy, color: C.armyStencil, letterSpacing: -2 },
   row: { flexDirection: 'row', gap: 14, alignItems: 'center' },
   name: { color: C.text, fontSize: 28, fontWeight: F.heavy, letterSpacing: -0.7, marginTop: 12 },
   tagline: { color: C.muted, fontSize: 15, marginTop: 4 },
-});
+}));

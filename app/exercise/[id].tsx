@@ -3,10 +3,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Body, Card, Eyebrow, Pill } from '@/components/ui';
-import { C, F } from '@/constants/theme';
+import { C, F, themed } from '@/constants/theme';
 import { getExercise } from '@/data/exercises';
+import { useTheme } from '@/lib/theme';
 
 export default function ExerciseSheet() {
+  useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const ex = getExercise(id);
   return (
@@ -64,11 +66,11 @@ export default function ExerciseSheet() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   handle: { width: 40, height: 5, borderRadius: 3, backgroundColor: C.surface2, alignSelf: 'center', marginTop: 10 },
   page: { padding: 22, gap: 14, paddingBottom: 48 },
   title: { color: C.text, fontSize: 30, fontWeight: F.heavy, letterSpacing: -0.8, flex: 1 },
   prop: { color: C.muted, fontSize: 13 },
   step: { flexDirection: 'row', gap: 12 },
   num: { color: C.green, fontWeight: F.heavy, fontSize: 18, width: 18 },
-});
+}));

@@ -3,13 +3,15 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Body, Eyebrow, H1, H2, Pill } from '@/components/ui';
-import { C, F, R } from '@/constants/theme';
+import { C, F, R, themed } from '@/constants/theme';
 import { dayTotals, foods, mealPlans } from '@/data/meals';
 import { setState, useStore } from '@/lib/store';
+import { useTheme } from '@/lib/theme';
 
 const goalLabel = { gain: 'GAIN WEIGHT', lean: 'LOSE FAT', army: 'TRAIN HARD' } as const;
 
 export default function Meals() {
+  useTheme();
   const current = useStore((s) => s.mealPlanId);
   const proteins = foods
     .filter((f) => f.tags.includes('protein'))
@@ -71,7 +73,7 @@ export default function Meals() {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   page: { padding: 20, gap: 14, paddingBottom: 40 },
   card: { backgroundColor: C.surface, borderRadius: R.xl, padding: 20, borderWidth: 1, borderColor: C.line },
   name: { color: C.text, fontSize: 24, fontWeight: F.heavy, letterSpacing: -0.5, marginTop: 10 },
@@ -86,4 +88,4 @@ const st = StyleSheet.create({
   foodProt: { color: C.green, fontWeight: F.bold, fontSize: 15, marginTop: 4 },
   foodMeta: { color: C.muted, fontSize: 12 },
   disclaimer: { color: C.faint, fontSize: 12, lineHeight: 17, marginTop: 6 },
-});
+}));

@@ -99,3 +99,25 @@ describe('progress helpers', () => {
     expect(itemLabel({ ex: 'pushup', sets: 5, reps: 20, rest: 60 })).toBe('5 × 20');
   });
 });
+
+describe('onboarding and theme', () => {
+  it('picks the program and meal plan that fit the goal', () => {
+    const { completeOnboarding, getState, setState } = require('@/lib/store');
+    setState({ programId: null, onboarded: false });
+    completeOnboarding({ name: ' Tunde ', goal: 'army', kg: 70 });
+    const s = getState();
+    expect([s.onboarded, s.name, s.programId, s.mealPlanId]).toEqual([true, 'Tunde', 'army', 'army-fuel']);
+    expect(s.weights.at(-1).kg).toBe(70);
+  });
+
+  it('switches palettes and rebuilds themed styles', () => {
+    const { C, setScheme, themed, palettes } = require('@/constants/theme');
+    const st = themed(() => ({ box: { backgroundColor: C.bg } }));
+    setScheme('dark');
+    expect(st.box.backgroundColor).toBe(palettes.dark.bg);
+    setScheme('light');
+    expect(C.bg).toBe(palettes.light.bg);
+    expect(st.box.backgroundColor).toBe(palettes.light.bg);
+    setScheme('dark');
+  });
+});

@@ -3,12 +3,14 @@ import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, Te
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Body, Button, Card, Eyebrow, H1, H2 } from '@/components/ui';
-import { C, F, R } from '@/constants/theme';
+import { C, F, R, themed } from '@/constants/theme';
 import { buildSession, getProgram, pstStandards } from '@/data/programs';
 import { clock } from '@/lib/format';
 import { logWeight, useStore, type TestResult } from '@/lib/store';
+import { useTheme } from '@/lib/theme';
 
 export default function Progress() {
+  useTheme();
   const weights = useStore((s) => s.weights);
   const tests = useStore((s) => s.tests);
   const done = useStore((s) => s.done);
@@ -83,7 +85,7 @@ export default function Progress() {
           </Card>
 
           {/* SEAL tests */}
-          <Card tone="army" style={{ backgroundColor: '#17170F' }}>
+          <Card tone="army" style={{ backgroundColor: C.armySurface }}>
             <Eyebrow color={C.army}>The Army Guy</Eyebrow>
             <H2 style={{ marginTop: 4 }}>Fitness tests</H2>
             {tests.length === 0 ? (
@@ -155,7 +157,7 @@ function TestRow({ t }: { t: TestResult }) {
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   page: { padding: 20, gap: 14, paddingBottom: 48 },
   chart: { flexDirection: 'row', alignItems: 'flex-end', height: 150, gap: 6, marginTop: 14 },
   barCol: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' },
@@ -172,4 +174,4 @@ const st = StyleSheet.create({
   histTitle: { color: C.text, fontWeight: F.semi, fontSize: 15 },
   histMeta: { color: C.muted, fontSize: 12, marginTop: 2 },
   histTime: { color: C.green, fontWeight: F.bold, fontVariant: ['tabular-nums'] },
-});
+}));

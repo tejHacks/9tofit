@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 
 import { C } from '@/constants/theme';
 import type { IconName } from '@/components/ui';
+import { useStore } from '@/lib/store';
+import { useTheme } from '@/lib/theme';
 
 const icon = (name: IconName) =>
   function TabIcon({ color, size }: { color: ColorValue; size: number }) {
@@ -11,6 +13,9 @@ const icon = (name: IconName) =>
   };
 
 export default function TabsLayout() {
+  useTheme();
+  const onboarded = useStore((s) => s.onboarded);
+  if (!onboarded) return <Redirect href="/onboarding" />;
   return (
     <Tabs
       screenOptions={{

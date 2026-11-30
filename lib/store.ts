@@ -15,8 +15,15 @@ export interface TestResult {
   runSecs?: number;
 }
 
+export type ThemePref = 'system' | 'light' | 'dark';
+export type Goal = 'gain' | 'fit' | 'army';
+
 export interface State {
   loaded: boolean;
+  onboarded: boolean;
+  name: string;
+  goal: Goal | null;
+  themePref: ThemePref;
   programId: string | null;
   mealPlanId: string;
   /** sessionId → when it was finished and how long it took */
@@ -29,6 +36,10 @@ const KEY = '@9tofit/state/v1';
 
 const initial: State = {
   loaded: false,
+  onboarded: false,
+  name: '',
+  goal: null,
+  themePref: 'system',
   programId: null,
   mealPlanId: 'bulk-budget',
   done: {},
@@ -100,6 +111,21 @@ export function logTest(result: Omit<TestResult, 'date'>) {
 export function resetProgress(programId: string) {
   setState((s) => ({
     done: Object.fromEntries(Object.entries(s.done).filter(([id]) => !id.startsWith(programId + ':'))),
+  }));
+}
+
+/** Finish onboarding: pick the program and meal plan that fit the goal. */
+export function completeOnboarding(o: { name: string; goal: Goal; kg?: number }) {
+  const program = o.goal === 'army' ? 'army' : o.goal === 'gain' ? 'bulk' : 'starter';
+  const meal = o.goal === 'army' ? 'army-fuel' : o.goal === 'gain' ? 'bulk-budget' : 'lean';
+  setState((s) => ({
+    onboarded: true,
+    name: o.name.trim(),
+    goal: o.goal,
+    // Keep a program the user has already made progress in; otherwise follow the goal.
+    programId: s.programId && doneCount(s.programId, s.done) > 0 ? s.programId : program,
+    mealPlanId: meal,
+    weights: o.kg ? [...s.weights.filter((w) => w.date !== todayKey()), { date: todayKey(), kg: o.kg }] : s.weights,
   }));
 }
 

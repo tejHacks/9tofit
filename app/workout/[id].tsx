@@ -7,11 +7,12 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleShee
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Body, Button, Card, Eyebrow, H2, Pill } from '@/components/ui';
-import { C, F, R } from '@/constants/theme';
+import { C, F, R, themed } from '@/constants/theme';
 import { getExercise } from '@/data/exercises';
 import { buildSession, getProgram, type Session, type SessionItem } from '@/data/programs';
 import { clock, itemLabel, km, parseClock } from '@/lib/format';
 import { logTest, markDone, useStore } from '@/lib/store';
+import { useTheme } from '@/lib/theme';
 
 type Step = { item: number; set: number };
 type Phase = 'overview' | 'work' | 'rest' | 'finish';
@@ -41,6 +42,7 @@ function useElapsed(running: boolean) {
 }
 
 export default function Workout() {
+  useTheme();
   useKeepAwake();
   const { id } = useLocalSearchParams<{ id: string }>();
   const session = useMemo(() => parseId(id), [id]);
@@ -343,7 +345,7 @@ function Field({ label, value, onChange, placeholder = '0', keyboard = 'number-p
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => ({
   topbar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8 },
   topTitle: { flex: 1, color: C.muted, fontSize: 13, fontWeight: F.semi },
   timer: { fontSize: 16, fontWeight: F.bold, fontVariant: ['tabular-nums'] },
@@ -366,4 +368,4 @@ const st = StyleSheet.create({
   field: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   fieldLabel: { color: C.text, fontSize: 14, flex: 1 },
   input: { width: 96, height: 44, borderRadius: R.sm, backgroundColor: C.surface2, color: C.text, fontSize: 18, fontWeight: F.bold, textAlign: 'center' },
-});
+}));
