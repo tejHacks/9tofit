@@ -35,10 +35,8 @@ export default function Today() {
       <ScrollView contentContainerStyle={st.page}>
         <View style={st.header}>
           <View>
-            <Text style={st.hello}>{greeting()}, {name.split(' ')[0] || 'champ'}</Text>
-            <Text style={st.brand}>
-              9to<Text style={{ color: C.green }}>fit</Text>
-            </Text>
+            <Text style={st.hello}>{greeting()}</Text>
+            <Text style={st.brand}>{name.split(' ')[0] || 'Champ'}</Text>
           </View>
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
             <View style={st.streak}>
@@ -79,13 +77,6 @@ export default function Today() {
             <Text style={st.link}>See the full plan →</Text>
           </Card>
         </Pressable>
-
-        <Card style={{ backgroundColor: C.surface2 }}>
-          <Body muted>
-            No gym? No wahala. Your floor, a chair, a table and a sachet of water are all you need. Show up, count the
-            reps, eat the food.
-          </Body>
-        </Card>
       </ScrollView>
     </SafeAreaView>
   );
@@ -179,15 +170,15 @@ function PickProgram() {
 }
 
 const st = themed(() => ({
-  page: { padding: 20, gap: 16, paddingBottom: 40 },
+  page: { paddingHorizontal: 22, paddingTop: 16, gap: 20, paddingBottom: 48 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  hello: { color: C.muted, fontSize: 14 },
-  brand: { color: C.text, fontSize: 34, fontWeight: F.heavy, letterSpacing: -1.2 },
+  hello: { color: C.muted, fontSize: 15, fontWeight: F.semi },
+  brand: { color: C.text, fontSize: 36, fontWeight: F.heavy, letterSpacing: -1.4, marginTop: 2 },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.surface, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: C.line },
   gear: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
   streakText: { fontWeight: F.bold, fontSize: 15 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sessionTitle: { color: C.text, fontSize: 28, fontWeight: F.heavy, letterSpacing: -0.6, marginTop: 10 },
+  sessionTitle: { color: C.text, fontSize: 30, fontWeight: F.heavy, letterSpacing: -0.8, marginTop: 14, marginBottom: 4 },
   itemName: { color: C.text, fontSize: 15, flex: 1 },
   itemReps: { fontSize: 15, fontWeight: F.bold },
   progressTrack: { height: 6, backgroundColor: C.surface2, borderRadius: 3, marginTop: 18, overflow: 'hidden' },

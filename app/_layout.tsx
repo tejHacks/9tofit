@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 
 import { C } from '@/constants/theme';
 import { loadState, useStore } from '@/lib/store';
+import { initSync } from '@/lib/sync';
 import { useTheme } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -16,6 +17,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     loadState();
+    return initSync();
   }, []);
 
   useEffect(() => {
@@ -41,6 +43,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="settings" />
+        <Stack.Screen name="auth" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="workout/[id]" options={{ gestureEnabled: false, animation: 'slide_from_bottom' }} />
         <Stack.Screen name="exercise/[id]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       </Stack>

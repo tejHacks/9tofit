@@ -49,6 +49,18 @@ const initial: State = {
 
 let state: State = initial;
 const listeners = new Set<() => void>();
+let markLoaded: () => void = () => {};
+const loadedPromise = new Promise<void>((r) => (markLoaded = r));
+
+/** Resolves once saved state has been read from the phone. */
+export const whenLoaded = () => loadedPromise;
+
+export function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+}
 
 function emit() {
   listeners.forEach((l) => l());
@@ -75,19 +87,52 @@ export async function loadState() {
     state = { ...initial, loaded: true };
   }
   emit();
+  markLoaded();
 }
 
 export function useStore<T>(select: (s: State) => T): T {
-  return useSyncExternalStore(
-    (l) => {
-      listeners.add(l);
-      return () => listeners.delete(l);
-    },
-    () => select(state),
-  );
+  return useSyncExternalStore(subscribe, () => select(state));
 }
 
 export const getState = () => state;
+
+// ── Sync helpers ──
+
+/** The part of the state that follows your account to other phones (theme stays per phone). */
+export type Synced = Pick<State, 'onboarded' | 'name' | 'goal' | 'programId' | 'mealPlanId' | 'done' | 'weights' | 'tests'>;
+
+export function pickSynced(s: State): Synced {
+  const { onboarded, name, goal, programId, mealPlanId, done, weights, tests } = s;
+  return { onboarded, name, goal, programId, mealPlanId, done, weights, tests };
+}
+
+/**
+ * Combine this phone's progress with the account's progress the first time
+ * you sign in, so nothing done offline or on another phone is lost.
+ */
+export function mergeSynced(local: Synced, remote: Partial<Synced>): Synced {
+  const profile = remote.onboarded ? remote : local;
+  const weights = new Map<string, { date: string; kg: number }>();
+  for (const w of [...(remote.weights ?? []), ...local.weights]) weights.set(w.date, w);
+  const tests = new Map<string, TestResult>();
+  for (const t of [...(remote.tests ?? []), ...local.tests]) tests.set(JSON.stringify(t), t);
+  return {
+    onboarded: local.onboarded || !!remote.onboarded,
+    name: profile.name || local.name || remote.name || '',
+    goal: profile.goal ?? local.goal ?? null,
+    programId: profile.programId ?? local.programId ?? null,
+    mealPlanId: profile.mealPlanId ?? local.mealPlanId,
+    done: { ...(remote.done ?? {}), ...local.done },
+    weights: [...weights.values()].sort((a, b) => a.date.localeCompare(b.date)),
+    tests: [...tests.values()].sort((a, b) => a.date.localeCompare(b.date)),
+  };
+}
+
+/** Wipe everything except the theme (used when you sign out or reset). */
+export function resetAll() {
+  const { themePref } = state;
+  setState({ ...initial, loaded: true, themePref });
+}
 
 // ── Actions ──
 

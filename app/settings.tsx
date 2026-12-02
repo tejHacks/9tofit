@@ -7,7 +7,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Body, Card, Eyebrow, type IconName } from '@/components/ui';
 import { C, F, R, themed } from '@/constants/theme';
-import { setState, useStore, type ThemePref } from '@/lib/store';
+import { firebaseReady } from '@/lib/firebase';
+import { resetAll, setState, useStore, type ThemePref } from '@/lib/store';
+import { signOut, useAccount } from '@/lib/sync';
 import { useTheme } from '@/lib/theme';
 
 const THEMES: { id: ThemePref; label: string; icon: IconName }[] = [
@@ -22,6 +24,8 @@ export default function Settings() {
   const themePref = useStore((s) => s.themePref);
   const goal = useStore((s) => s.goal);
   const [draft, setDraft] = useState(name);
+  const email = useAccount((a) => a.email);
+  const status = useAccount((a) => a.status);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
@@ -33,6 +37,37 @@ export default function Settings() {
         <View style={{ width: 26 }} />
       </View>
       <ScrollView contentContainerStyle={st.page} keyboardShouldPersistTaps="handled">
+        {firebaseReady && (
+          <>
+            <Eyebrow>Account</Eyebrow>
+            {email ? (
+              <View style={st.account}>
+                <View style={st.avatar}>
+                  <Text style={st.avatarText}>{(name || email)[0].toUpperCase()}</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={st.rowText} numberOfLines={1}>{email}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 3 }}>
+                    <View style={[st.statusDot, { backgroundColor: status === 'offline' ? C.warn : C.green }]} />
+                    <Text style={st.statusText}>{status === 'offline' ? 'Offline · will sync later' : status === 'syncing' ? 'Syncing…' : 'Progress synced'}</Text>
+                  </View>
+                </View>
+              </View>
+            ) : (
+              <Pressable onPress={() => router.push('/auth?mode=signup&from=settings')} style={st.account}>
+                <View style={[st.avatar, { backgroundColor: C.surface2 }]}>
+                  <Ionicons name="cloud-upload-outline" size={20} color={C.green} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={st.rowText}>Save your progress</Text>
+                  <Text style={st.statusText}>Log in or sign up with email</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={C.faint} />
+              </Pressable>
+            )}
+          </>
+        )}
+
         <Eyebrow>Your name</Eyebrow>
         <TextInput
           value={draft}
@@ -67,13 +102,13 @@ export default function Settings() {
           label="Reset all data"
           danger
           onPress={() =>
-            Alert.alert('Reset everything?', 'This deletes your sessions, weight log and test results on this phone. It cannot be undone.', [
+            Alert.alert('Reset everything?', 'This deletes your sessions, weight log and test results, on this phone and in your account. It cannot be undone.', [
               { text: 'Cancel', style: 'cancel' },
               {
                 text: 'Reset',
                 style: 'destructive',
                 onPress: () => {
-                  setState({ onboarded: false, name: '', goal: null, programId: null, mealPlanId: 'bulk-budget', done: {}, weights: [], tests: [] });
+                  resetAll();
                   router.replace('/onboarding');
                 },
               },
@@ -81,11 +116,30 @@ export default function Settings() {
           }
         />
 
+        {!!email && (
+          <Row
+            icon="log-out-outline"
+            label="Log out"
+            onPress={() =>
+              Alert.alert('Log out?', 'Your progress is saved in your account. Log in again on any phone to get it back.', [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'Log out',
+                  onPress: async () => {
+                    await signOut();
+                    router.replace('/onboarding');
+                  },
+                },
+              ])
+            }
+          />
+        )}
+
         <Card style={{ marginTop: 8 }}>
           <Body muted style={{ fontSize: 13 }}>
             9tofit {Constants.expoConfig?.version ?? ''}
-            {goal ? ` · goal: ${goal === 'gain' ? 'gain weight' : goal === 'army' ? 'The Army Guy' : 'get fit'}` : ''}. Everything is stored on this phone; no
-            account, no ads. Not affiliated with the US Navy.
+            {goal ? ` · goal: ${goal === 'gain' ? 'gain weight' : goal === 'army' ? 'The Army Guy' : 'get fit'}` : ''}. {email ? 'Synced to your account.' : 'Stored on this phone.'} No ads. Not affiliated with the
+            US Navy.
           </Body>
         </Card>
       </ScrollView>
@@ -111,6 +165,11 @@ const st = themed(() => ({
   themes: { flexDirection: 'row', gap: 10 },
   theme: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 14, borderRadius: R.md, borderWidth: 1.5, borderColor: C.line },
   themeLabel: { color: C.muted, fontWeight: F.semi },
+  account: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.surface, borderRadius: R.md, padding: 14, borderWidth: 1, borderColor: C.line },
+  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: C.onGreen, fontSize: 18, fontWeight: F.heavy },
+  statusDot: { width: 7, height: 7, borderRadius: 4 },
+  statusText: { color: C.muted, fontSize: 13 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.surface, borderRadius: R.md, padding: 15, borderWidth: 1, borderColor: C.line },
   rowText: { color: C.text, fontSize: 15, flex: 1 },
 }));

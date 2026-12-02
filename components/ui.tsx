@@ -102,12 +102,12 @@ export function Pill({ label, color = C.muted }: { label: string; color?: string
 }
 
 export const s = themed(() => ({
-  card: { backgroundColor: C.surface, borderRadius: R.lg, borderWidth: 1, padding: 18 },
+  card: { backgroundColor: C.surface, borderRadius: R.lg, borderWidth: 1, padding: 20 },
   eyebrow: { fontSize: 11, fontWeight: F.bold, letterSpacing: 2, textTransform: 'uppercase' },
   h1: { color: C.text, fontSize: 32, fontWeight: F.heavy, letterSpacing: -0.8 },
   h2: { color: C.text, fontSize: 20, fontWeight: F.bold, letterSpacing: -0.3 },
   body: { color: C.text, fontSize: 15, lineHeight: 22 },
-  btn: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', height: 52, borderRadius: 26, paddingHorizontal: 22 },
+  btn: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', height: 54, borderRadius: 27, paddingHorizontal: 24 },
   btnText: { fontSize: 16, fontWeight: F.bold, letterSpacing: 0.2 },
   chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
   chipText: { fontSize: 13, fontWeight: F.semi },
