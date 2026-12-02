@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Camo, CAMO } from '@/components/Camo';
 import { Body, Eyebrow, H1, Pill } from '@/components/ui';
 import { C, F, R, themed } from '@/constants/theme';
 import { programs, totalSessions } from '@/data/programs';
@@ -26,23 +27,37 @@ export default function Programs() {
           const accent = army ? C.army : C.green;
           const count = doneCount(p.id, done);
           return (
-            <Pressable
-              key={p.id}
-              onPress={() => router.push(`/program/${p.id}`)}
-              style={({ pressed }) => [st.card, army && st.armyCard, { opacity: pressed ? 0.9 : 1 }]}
-            >
-              {army && <Text style={st.stencil}>ARMY</Text>}
-              <View style={st.row}>
-                <Pill label={p.level.toUpperCase()} color={accent} />
-                {active === p.id && <Pill label="ACTIVE" color={C.text} />}
-              </View>
-              <Text style={[st.name, army && { color: C.army }]}>{p.name}</Text>
-              <Text style={st.tagline}>{p.tagline}</Text>
-              <View style={[st.row, { marginTop: 16 }]}>
-                <Meta icon="calendar-outline" text={`${p.weeks} weeks`} />
-                <Meta icon="repeat" text={`${p.days.length} days/week`} />
-                <Meta icon="flag-outline" text={`${count}/${totalSessions(p)}`} />
-              </View>
+            <Pressable key={p.id} onPress={() => router.push(`/program/${p.id}`)} style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}>
+              {army ? (
+                <Camo style={[st.card, { borderColor: CAMO.line }]}>
+                  <Text style={st.stencil}>ARMY</Text>
+                  <View style={st.row}>
+                    <Pill label={p.level.toUpperCase()} color={CAMO.accent} />
+                    {active === p.id && <Pill label="ACTIVE" color={CAMO.text} />}
+                  </View>
+                  <Text style={[st.name, { color: CAMO.text }]}>{p.name}</Text>
+                  <Text style={[st.tagline, { color: CAMO.muted }]}>{p.tagline}</Text>
+                  <View style={[st.row, { marginTop: 16 }]}>
+                    <Meta icon="calendar-outline" text={`${p.weeks} weeks`} color={CAMO.muted} />
+                    <Meta icon="repeat" text={`${p.days.length} days/week`} color={CAMO.muted} />
+                    <Meta icon="flag-outline" text={`${count}/${totalSessions(p)}`} color={CAMO.muted} />
+                  </View>
+                </Camo>
+              ) : (
+                <View style={st.card}>
+                  <View style={st.row}>
+                    <Pill label={p.level.toUpperCase()} color={accent} />
+                    {active === p.id && <Pill label="ACTIVE" color={C.text} />}
+                  </View>
+                  <Text style={st.name}>{p.name}</Text>
+                  <Text style={st.tagline}>{p.tagline}</Text>
+                  <View style={[st.row, { marginTop: 16 }]}>
+                    <Meta icon="calendar-outline" text={`${p.weeks} weeks`} />
+                    <Meta icon="repeat" text={`${p.days.length} days/week`} />
+                    <Meta icon="flag-outline" text={`${count}/${totalSessions(p)}`} />
+                  </View>
+                </View>
+              )}
             </Pressable>
           );
         })}
@@ -51,11 +66,11 @@ export default function Programs() {
   );
 }
 
-function Meta({ icon, text }: { icon: 'calendar-outline' | 'repeat' | 'flag-outline'; text: string }) {
+function Meta({ icon, text, color = C.muted }: { icon: 'calendar-outline' | 'repeat' | 'flag-outline'; text: string; color?: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-      <Ionicons name={icon} size={14} color={C.muted} />
-      <Text style={{ color: C.muted, fontSize: 13 }}>{text}</Text>
+      <Ionicons name={icon} size={14} color={color} />
+      <Text style={{ color, fontSize: 13 }}>{text}</Text>
     </View>
   );
 }
@@ -63,8 +78,7 @@ function Meta({ icon, text }: { icon: 'calendar-outline' | 'repeat' | 'flag-outl
 const st = themed(() => ({
   page: { padding: 20, gap: 14, paddingBottom: 40 },
   card: { backgroundColor: C.surface, borderRadius: R.xl, padding: 22, borderWidth: 1, borderColor: C.line, overflow: 'hidden' },
-  armyCard: { backgroundColor: C.armySurface, borderColor: C.armyLine },
-  stencil: { position: 'absolute', right: -6, bottom: -18, fontSize: 92, fontWeight: F.heavy, color: C.armyStencil, letterSpacing: -2 },
+  stencil: { position: 'absolute', right: -6, bottom: -18, fontSize: 92, fontWeight: F.heavy, color: 'rgba(241,231,198,0.10)', letterSpacing: -2 },
   row: { flexDirection: 'row', gap: 14, alignItems: 'center' },
   name: { color: C.text, fontSize: 28, fontWeight: F.heavy, letterSpacing: -0.7, marginTop: 12 },
   tagline: { color: C.muted, fontSize: 15, marginTop: 4 },

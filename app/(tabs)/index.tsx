@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Camo, CAMO } from '@/components/Camo';
 import { Body, Button, Card, Eyebrow, H2, Pill, Stat } from '@/components/ui';
 import { C, F, R, themed } from '@/constants/theme';
 import { getExercise } from '@/data/exercises';
@@ -105,14 +106,14 @@ function NextUp({ programId }: { programId: string }) {
   }
 
   const session = buildSession(programId, next.week, next.day);
-  return (
-    <Card tone={army ? 'army' : 'green'} style={army && { backgroundColor: C.armySurface }}>
+  const body = (
+    <>
       <View style={st.rowBetween}>
-        <Eyebrow color={accent}>{p.name}</Eyebrow>
-        <Pill label={`WEEK ${next.week} · DAY ${next.day + 1}`} color={accent} />
+        <Eyebrow color={army ? CAMO.accent : accent}>{p.name}</Eyebrow>
+        <Pill label={`WEEK ${next.week} · DAY ${next.day + 1}`} color={army ? CAMO.accent : accent} />
       </View>
-      <Text style={st.sessionTitle}>{session.title}</Text>
-      <Body muted>{session.focus}</Body>
+      <Text style={[st.sessionTitle, army && { color: CAMO.text }]}>{session.title}</Text>
+      <Body muted style={army ? { color: CAMO.muted } : undefined}>{session.focus}</Body>
 
       <View style={{ marginTop: 14, gap: 8 }}>
         {session.items
@@ -120,28 +121,31 @@ function NextUp({ programId }: { programId: string }) {
           .slice(0, 4)
           .map((i, idx) => (
             <View key={idx} style={st.rowBetween}>
-              <Text style={st.itemName}>{getExercise(i.ex).name}</Text>
-              <Text style={[st.itemReps, { color: accent }]}>{itemLabel(i)}</Text>
+              <Text style={[st.itemName, army && { color: CAMO.text }]}>{getExercise(i.ex).name}</Text>
+              <Text style={[st.itemReps, { color: army ? CAMO.accent : accent }]}>{itemLabel(i)}</Text>
             </View>
           ))}
       </View>
 
-      <View style={st.progressTrack}>
-        <View style={[st.progressFill, { width: `${(count / total) * 100}%`, backgroundColor: accent }]} />
+      <View style={[st.progressTrack, army && { backgroundColor: 'rgba(241,231,198,0.15)' }]}>
+        <View style={[st.progressFill, { width: `${(count / total) * 100}%`, backgroundColor: army ? CAMO.accent : accent }]} />
       </View>
-      <Text style={st.progressText}>
+      <Text style={[st.progressText, army && { color: CAMO.muted }]}>
         {count} of {total} sessions
       </Text>
 
-      <Button
-        label={session.kind === 'test' ? 'Start the test' : 'Start session'}
-        icon="play"
-        tone={army ? 'army' : 'green'}
-        onPress={() => router.push(`/workout/${session.id}`)}
-        style={{ marginTop: 16 }}
-      />
-    </Card>
+      {army ? (
+        <Pressable onPress={() => router.push(`/workout/${session.id}`)} style={({ pressed }) => [st.armyBtn, pressed && { opacity: 0.85 }]}>
+          <Ionicons name="play" size={18} color={CAMO.base} />
+          <Text style={st.armyBtnText}>{session.kind === 'test' ? 'START THE TEST' : 'MOVE OUT'}</Text>
+        </Pressable>
+      ) : (
+        <Button label={session.kind === 'test' ? 'Start the test' : 'Start session'} icon="play" onPress={() => router.push(`/workout/${session.id}`)} style={{ marginTop: 16 }} />
+      )}
+    </>
   );
+
+  return army ? <Camo style={[st.camoCard]}>{body}</Camo> : <Card tone="green">{body}</Card>;
 }
 
 function PickProgram() {
@@ -181,6 +185,9 @@ const st = themed(() => ({
   sessionTitle: { color: C.text, fontSize: 30, fontWeight: F.heavy, letterSpacing: -0.8, marginTop: 14, marginBottom: 4 },
   itemName: { color: C.text, fontSize: 15, flex: 1 },
   itemReps: { fontSize: 15, fontWeight: F.bold },
+  camoCard: { borderRadius: R.lg, padding: 20, borderWidth: 1, borderColor: CAMO.line },
+  armyBtn: { marginTop: 16, height: 54, borderRadius: 27, backgroundColor: CAMO.accent, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  armyBtnText: { color: CAMO.base, fontWeight: F.heavy, fontSize: 15, letterSpacing: 2 },
   progressTrack: { height: 6, backgroundColor: C.surface2, borderRadius: 3, marginTop: 18, overflow: 'hidden' },
   progressFill: { height: 6, borderRadius: 3 },
   progressText: { color: C.muted, fontSize: 12, marginTop: 6 },

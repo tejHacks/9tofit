@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Animated,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -16,6 +17,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Camo, CAMO } from '@/components/Camo';
 import { Button, type IconName } from '@/components/ui';
 import { C, F, R, themed } from '@/constants/theme';
 import { getProgram } from '@/data/programs';
@@ -24,8 +26,6 @@ import { completeOnboarding, type Goal } from '@/lib/store';
 import { signUp, useAccount } from '@/lib/sync';
 import { useTheme } from '@/lib/theme';
 
-/** The intro is always light; The Army Guy card keeps its own dark olive look. */
-const OLIVE = { bg: '#1E1D14', text: '#E4D59C', muted: '#A99D70', line: 'rgba(228,213,156,0.18)' };
 
 const FIGHTS: { program: string; goal: Goal; intensity: number }[] = [
   { program: 'starter', goal: 'fit', intensity: 1 },
@@ -241,7 +241,7 @@ export default function Onboarding() {
           <View style={st.footer}>
             <View style={st.dots}>
               {Array.from({ length: PAGES - 1 }, (_, i) => (
-                <View key={i} style={[st.dot, i + 1 === page && st.dotOn]} />
+                <View key={i} style={[st.dot, i + 1 === page && st.dotOn, i + 1 === page && goal === 'army' && { backgroundColor: CAMO.base }]} />
               ))}
             </View>
             {last ? (
@@ -252,10 +252,10 @@ export default function Onboarding() {
                   Haptics.selectionAsync().catch(() => {});
                   go(page + 1);
                 }}
-                style={({ pressed }) => [st.nextRound, pressed && { opacity: 0.85 }]}
+                style={({ pressed }) => [st.nextRound, goal === 'army' && { backgroundColor: CAMO.base }, pressed && { opacity: 0.85 }]}
                 accessibilityLabel="Next"
               >
-                <Ionicons name="arrow-forward" size={24} color={C.onGreen} />
+                <Ionicons name="arrow-forward" size={24} color={goal === 'army' ? CAMO.accent : C.onGreen} />
               </Pressable>
             )}
           </View>
@@ -279,28 +279,59 @@ function Point({ icon, label }: { icon: IconName; label: string }) {
 function Fight({ program, intensity, on, onPress }: { program: string; intensity: number; on: boolean; onPress: () => void }) {
   const p = getProgram(program);
   const army = p.tone === 'army';
-  const accent = army ? OLIVE.text : C.green;
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const press = () => {
+    if (army && !on) {
+      // Joining The Army Guy should feel different: a heavy thud and a quick "lock in".
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
+      setTimeout(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}), 140);
+      Animated.sequence([
+        Animated.timing(scale, { toValue: 0.95, duration: 90, useNativeDriver: true }),
+        Animated.spring(scale, { toValue: 1, friction: 3, tension: 160, useNativeDriver: true }),
+      ]).start();
+    } else Haptics.selectionAsync().catch(() => {});
+    onPress();
+  };
+
+  if (army) {
+    return (
+      <Animated.View style={{ transform: [{ scale }] }}>
+        <Pressable onPress={press}>
+          <Camo style={[st.fight, st.armyFight, on && st.armyOn]}>
+            <View style={{ flex: 1 }}>
+              <Text style={[st.tag, on && { color: CAMO.accent }]}>{on ? '★ MISSION ACCEPTED' : 'SEAL-STYLE'}</Text>
+              <Text style={[st.fightName, { color: CAMO.text }]}>{p.name}</Text>
+              <Text style={[st.fightMeta, { color: CAMO.muted }]}>
+                {p.weeks} weeks · {p.days.length} days a week
+              </Text>
+            </View>
+            <View style={st.bars}>
+              {[1, 2, 3].map((b) => (
+                <View key={b} style={[st.bar, { height: 8 + b * 7, backgroundColor: CAMO.accent }]} />
+              ))}
+            </View>
+            <Ionicons name={on ? 'shield-checkmark' : 'shield-outline'} size={26} color={on ? CAMO.accent : CAMO.muted} style={{ marginLeft: 16 }} />
+          </Camo>
+        </Pressable>
+      </Animated.View>
+    );
+  }
+
   return (
-    <Pressable
-      onPress={() => {
-        Haptics.selectionAsync().catch(() => {});
-        onPress();
-      }}
-      style={[st.fight, army && { backgroundColor: OLIVE.bg, borderColor: OLIVE.line }, on && { borderColor: accent }]}
-    >
+    <Pressable onPress={press} style={[st.fight, on && { borderColor: C.green }]}>
       <View style={{ flex: 1 }}>
-        {army && <Text style={st.tag}>SEAL-STYLE</Text>}
-        <Text style={[st.fightName, army && { color: OLIVE.text }]}>{p.name}</Text>
-        <Text style={[st.fightMeta, army && { color: OLIVE.muted }]}>
+        <Text style={st.fightName}>{p.name}</Text>
+        <Text style={st.fightMeta}>
           {p.weeks} weeks · {p.days.length} days a week
         </Text>
       </View>
       <View style={st.bars}>
         {[1, 2, 3].map((b) => (
-          <View key={b} style={[st.bar, { height: 8 + b * 7, backgroundColor: b <= intensity ? accent : army ? OLIVE.line : C.surface2 }]} />
+          <View key={b} style={[st.bar, { height: 8 + b * 7, backgroundColor: b <= intensity ? C.green : C.surface2 }]} />
         ))}
       </View>
-      <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={26} color={on ? accent : army ? OLIVE.muted : C.faint} style={{ marginLeft: 16 }} />
+      <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={26} color={on ? C.green : C.faint} style={{ marginLeft: 16 }} />
     </Pressable>
   );
 }
@@ -328,7 +359,9 @@ const st = themed(() => ({
   pointText: { color: C.text, fontSize: 18, fontWeight: F.semi },
 
   fight: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.surface, borderRadius: R.lg, borderWidth: 2, borderColor: C.line, paddingHorizontal: 20, paddingVertical: 20 },
-  tag: { color: OLIVE.muted, fontSize: 10, fontWeight: F.bold, letterSpacing: 2, marginBottom: 4 },
+  armyFight: { borderColor: CAMO.line, paddingVertical: 22 },
+  armyOn: { borderColor: CAMO.accent, borderWidth: 2.5 },
+  tag: { color: CAMO.muted, fontSize: 10, fontWeight: F.heavy, letterSpacing: 2, marginBottom: 4 },
   fightName: { color: C.text, fontSize: 21, fontWeight: F.heavy, letterSpacing: -0.5 },
   fightMeta: { color: C.muted, fontSize: 13, marginTop: 4 },
   bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
