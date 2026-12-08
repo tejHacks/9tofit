@@ -2,8 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Body, Button, Card, Eyebrow, H2, Pill } from '@/components/ui';
@@ -158,24 +158,24 @@ function Guided({
   const restLeft = restEnd ? Math.max(0, Math.ceil((restEnd - now) / 1000)) : 0;
   const workLeft = workEnd ? Math.max(0, Math.ceil((workEnd - now) / 1000)) : null;
 
-  // One ticker drives both countdowns
-  useEffect(() => {
-    if (!restEnd && !workEnd) return;
-    const tick = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(tick);
-  }, [restEnd, workEnd]);
-
-  useEffect(() => {
-    if (restEnd && now >= restEnd) {
+  // One ticker drives both countdowns. Each tick reads the latest state, so the
+  // finished rest or timed hold is handled right there instead of in an effect on `now`.
+  const onTick = useEffectEvent((t: number) => {
+    setNow(t);
+    if (restEnd && t >= restEnd) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
       endRest();
     }
-    if (workEnd && now >= workEnd) {
+    if (workEnd && t >= workEnd) {
       setWorkEnd(null);
       completeSet();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [now]);
+  });
+  useEffect(() => {
+    if (!restEnd && !workEnd) return;
+    const tick = setInterval(() => onTick(Date.now()), 250);
+    return () => clearInterval(tick);
+  }, [restEnd, workEnd]);
 
   function endRest() {
     setRestEnd(null);
