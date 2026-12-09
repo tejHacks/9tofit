@@ -14,6 +14,7 @@ import {
   useWindowDimensions,
   View,
   type ScrollViewInstance,
+  useAnimatedValue,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -54,6 +55,11 @@ export default function Onboarding() {
   const PAGES = askAccount ? 6 : 5;
   const last = page === PAGES - 1;
 
+  const go = (p: number) => {
+    scroller.current?.scrollTo({ x: p * width, animated: true });
+    setPage(p);
+  };
+
   // Dev only: open /onboarding?page=2 to land on a given slide.
   const { page: startPage } = useLocalSearchParams<{ page?: string }>();
   useEffect(() => {
@@ -61,11 +67,6 @@ export default function Onboarding() {
     if (__DEV__ && p > 0) setTimeout(() => go(p), 300);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startPage]);
-
-  const go = (p: number) => {
-    scroller.current?.scrollTo({ x: p * width, animated: true });
-    setPage(p);
-  };
 
   const finish = () => {
     const n = Number(kg.replace(',', '.'));
@@ -279,7 +280,7 @@ function Point({ icon, label }: { icon: IconName; label: string }) {
 function Fight({ program, intensity, on, onPress }: { program: string; intensity: number; on: boolean; onPress: () => void }) {
   const p = getProgram(program);
   const army = p.tone === 'army';
-  const scale = useRef(new Animated.Value(1)).current;
+  const scale = useAnimatedValue(1);
 
   const press = () => {
     if (army && !on) {
